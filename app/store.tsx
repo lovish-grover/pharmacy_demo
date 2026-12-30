@@ -1,4 +1,5 @@
 'use client'
+import Bottle from './bottle'
 import {useEffect,useState,useRef} from 'react'
 import {MessageCircle,LayoutGrid,List,Phone,Search,MapPin,Clock3,Menu,X,RefreshCw,Pill,Tablets,FlaskRound,SlidersHorizontal,ChevronDown,LockKeyhole,Accessibility,Trash2,Download,Plus,Check} from 'lucide-react'
 const initial={whatsapp:'+917404582341',name:'Medora Pharmacy',address:'Sector 13, Panipat, Haryana 132103',phone:'+91 00000 00000',license:'DEMO-20 / DEMO-21',holder:'Amit Sharma',person:'Ananya Sharma',reg:'DEMO-HR-001',photo:'/person.webp',date:'2026-12-29',demo:true,stock:[
@@ -100,7 +101,7 @@ return <main className={access?'accessible':''}>
 {photo(item)>=0&&<p className="fine">Example pack · {brands[photo(item)]}. Confirm the exact product with the pharmacist.</p>}
 <a className="address" href="/#contact"><MapPin/>{data.address}</a></div></div>
 {catalog.length>1&&<><h2>More products</h2>{cards(catalog.filter(x=>x!==item).sort((x,y)=>Number(category(y)===category(item))-Number(category(x)===category(item))).slice(0,4))}</>}
-</>}</section>:<><section id="home"><div className="art"/><div className="wrap hero">
+</>}</section>:<><section id="home"><Bottle/><div className="wrap hero">
 <div className="hours"><b>{time<0?'Pharmacy hours':time>=9&&time<21?'Open now':'Closed'}</b> <span>Daily, 9 AM – 9 PM</span></div>
 <h1>Your health,<br/><em>our priority.</em></h1>
 <p>Check product availability and connect with your neighbourhood pharmacy.</p>

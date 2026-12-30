@@ -17,3 +17,19 @@ h1{font-size:clamp(4rem,5.7vw,5.8rem);letter-spacing:-.055em;line-height:1.03;ma
 @media(prefers-reduced-motion:reduce){.pack img,.cards article{transition:none}}
 .filters label:first-of-type{min-width:min(100%,190px)}.feature>div{min-width:0}.productview .fine{overflow-wrap:anywhere}.filters label:first-of-type input{font-size:1rem}
 @media(max-width:600px){.filters label:first-of-type{flex:1 0 100%}.filters .types{gap:5px}}
+
+/* Both layers share a single aspect ratio so the capsule release stays at the bottle mouth. */
+#home .art{container-type:size;background:none;pointer-events:none;overflow:hidden}
+.stage{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;aspect-ratio:3/2}
+.stage img,.stage .spill{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media(min-width:1051px){
+  .stage{width:clamp(100%,150cqh,122%)}
+  #home .art{max-width:950px;left:auto;width:56%}
+}
+@media(min-width:701px) and (max-width:1050px){.stage{width:110%}}
+@media(max-width:700px){#home .art{height:60vw}.hero{padding-bottom:58vw}}
+#home .replay{position:absolute;right:3%;bottom:5%;z-index:1;padding:0;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.82);color:#006552;border:1px solid #00786230;box-shadow:0 3px 14px #05544410}
+#home .replay:hover{background:#fff;color:#004938}
+.gleam{opacity:0;animation:glint .76s ease-in-out both}
+@keyframes glint{0%,100%{opacity:0;transform:scale(.1) rotate(-20deg)}45%{opacity:.94;transform:scale(1) rotate(10deg)}}
+@media(prefers-reduced-motion:reduce){.spill,.replay{display:none!important}}
