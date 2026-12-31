@@ -1,5 +1,4 @@
 'use client'
-import Bottle from './bottle'
 import {useEffect,useState,useRef} from 'react'
 import {MessageCircle,LayoutGrid,List,Phone,Search,MapPin,Clock3,Menu,X,RefreshCw,Pill,Tablets,FlaskRound,SlidersHorizontal,ChevronDown,LockKeyhole,Accessibility,Trash2,Download,Plus,Check} from 'lucide-react'
 const initial={whatsapp:'+917404582341',name:'Medora Pharmacy',address:'Sector 13, Panipat, Haryana 132103',phone:'+91 00000 00000',license:'DEMO-20 / DEMO-21',holder:'Amit Sharma',person:'Ananya Sharma',reg:'DEMO-HR-001',photo:'/person.webp',date:'2026-12-29',demo:true,stock:[
@@ -42,6 +41,25 @@ async function login(event:React.FormEvent<HTMLFormElement>){
   open('Owner panel')
  }catch{say('Could not connect. Please try again.')}
 }
+const tabs=useRef<HTMLDivElement>(null)
+useEffect(()=>{
+  const group=tabs.current
+  if(!group)return
+  const position=()=>{
+    const active=group.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')
+    if(!active)return
+    group.style.setProperty('--x',active.offsetLeft+'px')
+    group.style.setProperty('--y',active.offsetTop+'px')
+    group.style.setProperty('--w',active.offsetWidth+'px')
+    group.style.setProperty('--h',active.offsetHeight+'px')
+    group.dataset.ready='true'
+  }
+  position()
+  const observer=new ResizeObserver(position)
+  observer.observe(group)
+  group.querySelectorAll('button').forEach(el=>observer.observe(el))
+  return ()=>observer.disconnect()
+},[type,product,access])
 const dialog=useRef<HTMLDialogElement>(null)
 useEffect(()=>{
 fetch('/api/store').then(async r=>{if(!r.ok)throw Error();return r.json() as Promise<{data:Data|null}>}).then(v=>{if(v.data)set({...initial,...v.data});ready(true)}).catch(()=>say('Unable to load published stock. Please reload the page.'))
@@ -101,21 +119,26 @@ return <main className={access?'accessible':''}>
 {photo(item)>=0&&<p className="fine">Example pack · {brands[photo(item)]}. Confirm the exact product with the pharmacist.</p>}
 <a className="address" href="/#contact"><MapPin/>{data.address}</a></div></div>
 {catalog.length>1&&<><h2>More products</h2>{cards(catalog.filter(x=>x!==item).sort((x,y)=>Number(category(y)===category(item))-Number(category(x)===category(item))).slice(0,4))}</>}
-</>}</section>:<><section id="home"><Bottle/><div className="wrap hero">
+</>}</section>:<><section id="home"><div className="art" aria-hidden="true"/><div className="wrap hero">
 <div className="hours"><b>{time<0?'Pharmacy hours':time>=9&&time<21?'Open now':'Closed'}</b> <span>Daily, 9 AM – 9 PM</span></div>
-<h1>Your health,<br/><em>our priority.</em></h1>
+<h1><span>Your health,</span> <em>our priority.</em></h1>
 <p>Check product availability and connect with your neighbourhood pharmacy.</p>
-<form className="search" onSubmit={e=>{e.preventDefault();choose(categories[0]);f('All availability');l(8);location.hash='stock';document.getElementById('stock')?.scrollIntoView()}}><Search/><input type="search" list="meds" aria-label="Search medicines" placeholder="Search medicines and more..." value={query} onChange={e=>{q(e.target.value);l(8)}}/><datalist id="meds">{data.stock.map((x,i)=><option key={i} value={x.name}/>)}</datalist><button>Search</button></form>
+<form className="search" onSubmit={e=>{e.preventDefault();choose(categories[0]);f('All availability');l(8);location.hash='stock';document.getElementById('stock')?.scrollIntoView()}}><Search/><input type="search" list="meds" aria-label="Search medicines" placeholder="Find a product" value={query} onChange={e=>{q(e.target.value);l(8)}}/><datalist id="meds">{data.stock.map((x,i)=><option key={i} value={x.name}/>)}</datalist><button>Search</button></form>
 <a className="address" href="#contact"><MapPin/>{data.address}</a></div></section>
 <section id="stock" className="wrap block"><div className="split"><h2>Browse products</h2><div className="meta"><RefreshCw/>Last updated {date(data.date)}{data.demo&&<small>Sample data</small>}</div></div>
 {!loaded&&<p role="status">{msg||'Loading stock…'}</p>}
-<div className="filters"><div className="types">{categories.map(c=><button key={c} aria-pressed={type===c} onClick={()=>{choose(c);q('');l(8)}}>{c}</button>)}</div><label><Search/><input aria-label="Search stock" type="search" value={query} placeholder="Search products" onChange={e=>{q(e.target.value);l(8)}}/></label><label><SlidersHorizontal/><select aria-label="Availability" value={filter} onChange={e=>{f(e.target.value);l(8)}}>{['All availability','In stock','Low stock','Out of stock'].map(x=><option key={x}>{x}</option>)}</select><ChevronDown/></label><button className="switch" aria-label={grid?'List view':'Grid view'} onClick={()=>layout(!grid)}>{grid?<List/>:<LayoutGrid/>}</button></div>
+<div className="filters"><div className="types" ref={tabs} role="group" aria-label="Product category">{categories.map(c=><button key={c} aria-pressed={type===c} onClick={()=>{choose(c);q('');l(8)}}>{c}</button>)}</div><label><Search/><input aria-label="Search stock" type="search" value={query} placeholder="Search products" onChange={e=>{q(e.target.value);l(8)}}/></label><label><SlidersHorizontal/><select aria-label="Availability" value={filter} onChange={e=>{f(e.target.value);l(8)}}>{['All availability','In stock','Low stock','Out of stock'].map(x=><option key={x}>{x}</option>)}</select><ChevronDown/></label><button className="switch" aria-label={grid?'List view':'Grid view'} onClick={()=>layout(!grid)}>{grid?<List/>:<LayoutGrid/>}</button></div>
 {loaded&&(grid?cards(catalog.slice(0,limit)):table(stock.slice(0,limit)))}
 {loaded&&!stock.length&&<p>No matching products. <button className="plain" onClick={()=>{q('');choose(categories[0]);f('All availability')}}>Clear filters</button></p>}
 <div className="split bottom"><span aria-live="polite">Showing {Math.min(limit,stock.length)} of {stock.length} products</span>{limit<stock.length&&<button className="plain" onClick={()=>l(limit+12)}>Show more <ChevronDown/></button>}</div></section>
 <div className="tint"><section id="pharmacist" className="wrap block profile"><img src={data.photo} alt={data.person}/><div><h2>Our pharmacist</h2><h3>{data.person}</h3>Registration number · {data.reg}<p>{data.demo?'Sample profile and illustrative photograph.':'Contact the pharmacy to speak with our pharmacist.'}</p>{call}</div></section></div>
 <section className="wrap block" id="details"><h2>Pharmacy details</h2>{(['name','license','holder','address'] as const).map(k=><div key={k} className="detail"><strong>{labels[k]}</strong>{data[k]}</div>)}</section>
-</>}<footer id="contact"><div className="wrap block split"><div><h2>Contact</h2><p><MapPin/>{data.address}</p><p><Phone/>{data.phone}{data.demo?' (sample)':''}</p><p><Clock3/>Daily, 9 AM – 9 PM IST</p><button className="plain" onClick={()=>a(!access)} aria-pressed={access}><Accessibility/>{access?'Standard display':'Large text & contrast'}</button><button disabled={!loaded} className="plain" onClick={()=>{edit(data);open(owner?'Owner panel':'Owner login')}}><LockKeyhole/>Owner panel</button></div><div className="qr">{qr&&<img alt="Scan for medicine stock" src={qr}/>}<a href={url}>{url}</a><a download="pharmacy-stock.svg" href={qr}><Download/>Download QR code</a><a href="/product-photo-sources.txt">Product photo credits</a></div></div></footer>
+</>}<footer id="contact"><div className="wrap"><div className="footgrid"><div><h2>Get in touch</h2><p><MapPin/>{data.address}</p><p><Phone/>{data.phone}{data.demo?' (sample)':''}</p><p><Clock3/>Daily, 9 AM – 9 PM IST</p></div>
+<div className="footlinks"><h3>Explore</h3>{nav.slice(1,4).map((n,i)=><a key={n} href={'/#'+ids[i+1]}>{n}</a>)}</div>
+<div className="qr">{qr&&<img alt="Scan for medicine stock" src={qr}/>}<div><a href={url}>View stock</a><a download="pharmacy-stock.svg" href={qr}><Download/>Download QR</a></div></div></div>
+<div className="footbase"><button className="plain" onClick={()=>a(!access)} aria-pressed={access}><Accessibility/>{access?'Standard display':'Large text & contrast'}</button><button disabled={!loaded} className="plain" onClick={()=>{edit(data);open(owner?'Owner panel':'Owner login')}}><LockKeyhole/>Owner panel</button><a href="/product-photo-sources.txt">Photo credits</a></div>
+<a className="signature" href="/#home" aria-label="Back to homepage">{data.name==='Medora Pharmacy'?<svg aria-hidden="true" viewBox="0 0 1000 260"><text x="500" y="218" textAnchor="middle" textLength="970" lengthAdjust="spacingAndGlyphs">Medora</text></svg>:<strong>{data.name}</strong>}</a>
+</div></footer>
 <dialog ref={dialog} onClose={()=>{password.current="";o(false);m("")}} aria-label={mode}><div className="split"><h2>{mode}</h2><button aria-label="Close" className="plain" onClick={()=>dialog.current?.close()}><X/></button></div>
 {mode==='Contact pharmacy'&&<p>{data.name} · {data.address}<br/>Daily, 9 AM – 9 PM IST<br/>This preview uses sample details. Calling becomes available when the owner adds a real number and disables sample mode.</p>}
 {mode==='Owner login'&&<form onSubmit={login}><label>Owner password<input name="password" type="password" required autoComplete="current-password" /></label><button>Sign in</button></form>}

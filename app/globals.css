@@ -18,18 +18,55 @@ h1{font-size:clamp(4rem,5.7vw,5.8rem);letter-spacing:-.055em;line-height:1.03;ma
 .filters label:first-of-type{min-width:min(100%,190px)}.feature>div{min-width:0}.productview .fine{overflow-wrap:anywhere}.filters label:first-of-type input{font-size:1rem}
 @media(max-width:600px){.filters label:first-of-type{flex:1 0 100%}.filters .types{gap:5px}}
 
-/* Both layers share a single aspect ratio so the capsule release stays at the bottle mouth. */
-#home .art{container-type:size;background:none;pointer-events:none;overflow:hidden}
-.stage{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;aspect-ratio:3/2}
-.stage img,.stage .spill{position:absolute;inset:0;width:100%;height:100%;display:block}
-@media(min-width:1051px){
-  .stage{width:clamp(100%,150cqh,122%)}
-  #home .art{max-width:950px;left:auto;width:56%}
+@font-face{font-family:Fraunces;src:url('/fraunces-latin-400-normal.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Fraunces;src:url('/fraunces-latin-400-italic.woff2') format('woff2');font-style:italic;font-weight:400;font-display:swap}
+main{--display:Fraunces,Georgia,serif}
+.hero h1,.hero em,h2,.feature h1{font-family:var(--display);font-weight:400;letter-spacing:-.052em}
+.hero h1{font-size:clamp(3.8rem,6.7vw,6.2rem);line-height:1.015;margin:24px 0}
+.hero h1 span,.hero em{display:block;font-size:1em}
+.hero em{color:#00725e}
+h2{font-size:clamp(2rem,3.2vw,3.15rem);line-height:1.1;letter-spacing:-.045em}
+#stock{padding-top:clamp(42px,4.6vw,72px)}
+.filters{margin-top:30px;margin-bottom:25px}
+.types{isolation:isolate;position:relative;background:#f1f6f3;border-radius:25px;gap:2px;padding:4px;width:fit-content;max-width:100%}
+.types button{border:0;padding:11px 15px;background:transparent}
+.types button:hover{background:#dcece6;color:#124f42}
+.types[data-ready] button[aria-pressed=true]{background:transparent;color:white}
+.types[data-ready]::before{content:"";position:absolute;top:0;left:0;z-index:-1;background:#006552;width:var(--w);height:var(--h);transform:translate(var(--x),var(--y));border-radius:32px}
+footer{background:#073f37;color:#fff9e9;padding:clamp(40px,5vw,80px) 0 12px}
+.footgrid{display:grid;grid-template-columns:1.5fr .75fr 1fr;align-items:start;gap:32px;padding-bottom:38px}
+.footgrid h2{margin-bottom:24px}.footgrid p{display:flex;align-items:center;gap:8px;font-size:1rem;margin:12px 0}
+.footgrid p svg{color:#addbc8}
+.footlinks,.footgrid .qr div{display:grid;gap:14px}
+.footlinks h3{margin:6px 0 8px;font-size:.82rem;letter-spacing:.13em;text-transform:uppercase;color:#b2d3bc}
+.footgrid .qr{max-width:none;display:flex;align-items:center;gap:18px;justify-self:end}
+.footgrid .qr img{width:114px;border-radius:12px}
+.footgrid .qr a,.footbase .plain,footer .plain,.accessible footer :is(a,button,p){color:inherit}
+.footgrid .qr a{text-decoration:none}
+.footgrid .qr a:first-child{font:400 1.5rem var(--display)}
+.footbase{border-top:1px solid #b0e5c945;padding:16px 0;display:flex;align-items:center;flex-wrap:wrap;gap:12px 30px;font-size:.88rem;color:#c3ded2}
+.footbase .plain{padding:9px 0;font-size:inherit;gap:0;font-weight:500}
+.footbase a{margin-left:auto}
+footer a:hover,.footbase .plain:hover,.footgrid .qr a:hover{color:#f8d99f;background:none}
+.signature{display:block;color:#d7efcf}
+.signature svg{width:100%;height:auto;display:block;margin:0;fill:currentColor;font:400 263px var(--display);letter-spacing:-.065em}
+.signature strong{font:400 clamp(3rem,9vw,9rem)/1.1 var(--display);overflow-wrap:anywhere}
+footer :focus-visible{outline-color:#ffda93}
+@media(max-width:1160px){.filters .types{flex-basis:100%;width:auto;justify-content:flex-start;background:none;padding:0}.types button{background:#eef6f2}.footgrid{grid-template-columns:1fr 1fr}.footgrid .qr{grid-column:1/-1;justify-self:start}.footgrid .qr img{width:92px}}
+@media(max-width:920px){.hero h1{font-size:6.7vw}}
+@media(max-width:700px){.hero h1{font-size:clamp(2.8rem,13.2vw,4.85rem);margin:19px 0}.footgrid{grid-template-columns:1fr;gap:24px}.footlinks{display:flex;flex-wrap:wrap;gap:12px 18px}.footlinks h3{width:100%}.footbase{gap:6px 20px}.footbase a{margin-left:0}.filters .types{display:grid;grid-template-columns:1fr 1fr;gap:5px}.types button{font-size:.86rem;padding:12px 6px}.signature{margin:12px 0}.hero{padding-bottom:55vw}}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+ @keyframes soften{from{opacity:0;transform:scale(1.028)}to{opacity:1;transform:none}}
+ .art{animation:soften 1.1s cubic-bezier(.19,1,.22,1) both}
+ .hero .hours,.hero h1 span,.hero em,.hero p,.hero form,.hero .address{animation:enter .72s cubic-bezier(.19,1,.22,1) backwards}
+ .hero h1 span{animation-delay:.055s}.hero em{animation-delay:.13s}.hero p{animation-delay:.18s}.hero form{animation-delay:.23s}.hero .address{animation-delay:.28s}
+ .hero form:focus-within{animation:none}
+ .types::before{transition:transform .34s cubic-bezier(.23,1,.32,1),width .3s,height .3s}
+ button,.btn,.wa{transition:transform .18s ease,background-color .2s,color .2s}
+ button:not(:disabled):active,.btn:active,.wa:active{transform:scale(.965)}
+ @supports(animation-timeline:view()){
+  .profile,#details,.signature{animation:enter linear both;animation-timeline:view();animation-range:entry 0% entry 28%}
+  .profile:focus-within,.signature:focus-visible{animation:none}
+ }
 }
-@media(min-width:701px) and (max-width:1050px){.stage{width:110%}}
-@media(max-width:700px){#home .art{height:60vw}.hero{padding-bottom:58vw}}
-#home .replay{position:absolute;right:3%;bottom:5%;z-index:1;padding:0;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.82);color:#006552;border:1px solid #00786230;box-shadow:0 3px 14px #05544410}
-#home .replay:hover{background:#fff;color:#004938}
-.gleam{opacity:0;animation:glint .76s ease-in-out both}
-@keyframes glint{0%,100%{opacity:0;transform:scale(.1) rotate(-20deg)}45%{opacity:.94;transform:scale(1) rotate(10deg)}}
-@media(prefers-reduced-motion:reduce){.spill,.replay{display:none!important}}
